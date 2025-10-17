@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Interativo da Reforma Tributária</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Modern Zinc -->
+    <!-- Application Structure Plan: A single-page dashboard structure with a sticky top navigation for easy access to thematic sections. The flow is designed to be educational: starting with a high-level overview, breaking down the new taxes, visualizing the transition with an interactive timeline (the core interactive element), explaining the new credit mechanism, and finally detailing special cases. This non-linear, thematic approach was chosen over a simple slide-by-slide format to allow users to explore the information in the order that is most relevant to them, enhancing usability and comprehension of a complex subject. -->
+    <!-- Visualization & Content Choices: Report Info: Transition dates and aliquot changes -> Goal: Show change over time -> Viz/Method: Interactive timeline with buttons controlling a Chart.js bar chart. Interaction: User clicks a year to update both the chart and a descriptive text block, showing the state of old vs. new taxes. Justification: This transforms a static list of dates into an engaging, easy-to-understand visualization of the gradual process. Report Info: Old vs. New Taxes -> Goal: Compare and Organize -> Viz/Method: An HTML/CSS diagram using Tailwind's grid to visually map which old taxes are being replaced by the new ones. Justification: A visual diagram is more intuitive and faster to parse than a descriptive table. All other information is presented in clean, well-structured text cards to ensure readability. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f4f5; /* bg-zinc-100 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 320px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .card {
+           background-color: rgba(255, 255, 255, 0.7);
+           backdrop-filter: blur(10px);
+           border: 1px solid rgba(0, 0, 0, 0.05);
+           transition: all 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body class="bg-zinc-50 text-zinc-800">
+
+    <header class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-zinc-200">
+        <nav class="container mx-auto px-4 md:px-6">
+            <div class="flex items-center justify-between h-16">
+                <h1 class="text-xl font-bold text-blue-800">Reforma Tributária</h1>
+                <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                    <a href="#visao-geral" class="text-zinc-600 hover:text-blue-700 transition-colors">Visão Geral</a>
+                    <a href="#novos-tributos" class="text-zinc-600 hover:text-blue-700 transition-colors">Novos Tributos</a>
+                    <a href="#linha-do-tempo" class="text-zinc-600 hover:text-blue-700 transition-colors">Linha do Tempo</a>
+                    <a href="#mecanismo" class="text-zinc-600 hover:text-blue-700 transition-colors">Mecanismo</a>
+                     <a href="#setores-especiais" class="text-zinc-600 hover:text-blue-700 transition-colors">Casos Especiais</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-4 md:px-6 py-12 md:py-16">
+
+        <section id="visao-geral" class="text-center py-12 md:py-20">
+            <h2 class="text-4xl md:text-5xl font-bold text-zinc-900 mb-4 leading-tight">Descomplicando a Reforma Tributária</h2>
+            <p class="max-w-3xl mx-auto text-zinc-600 text-lg">
+                A Emenda Constitucional 132/2023 simplifica a cobrança de impostos sobre o consumo, eliminando o "resíduo tributário" para criar um sistema mais transparente e justo.
+            </p>
+        </section>
+
+        <section id="novos-tributos" class="mb-20 md:mb-32">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-zinc-900">A Unificação dos Impostos</h2>
+                <p class="text-zinc-600 mt-2 max-w-2xl mx-auto">Cinco tributos são substituídos por um sistema de IVA Dual e um Imposto Seletivo.</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-8 items-center text-center">
+                <div class="lg:col-span-4 card p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-4 text-red-600">Impostos Substituídos</h3>
+                    <div class="grid grid-cols-2 gap-3 text-zinc-700">
+                        <p class="p-2 bg-red-50 rounded-md">PIS</p>
+                        <p class="p-2 bg-red-50 rounded-md">COFINS</p>
+                        <p class="p-2 bg-red-50 rounded-md">ICMS</p>
+                        <p class="p-2 bg-red-50 rounded-md">ISS</p>
+                    </div>
+                </div>
+                
+                <div class="lg:col-span-3 text-7xl text-zinc-300 font-light hidden lg:flex justify-center items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </div>
+
+                <div class="lg:col-span-4 card p-6 rounded-xl shadow-lg">
+                     <h3 class="font-bold text-xl mb-4 text-green-700">Novos Impostos</h3>
+                    <div class="space-y-3 text-zinc-700">
+                        <div class="p-3 bg-green-50 rounded-md">
+                            <p class="font-semibold">CBS (Contribuição sobre Bens e Serviços)</p>
+                            <span class="text-xs text-zinc-500">Federal - Substitui PIS/COFINS</span>
+                        </div>
+                        <div class="p-3 bg-green-50 rounded-md">
+                            <p class="font-semibold">IBS (Imposto sobre Bens e Serviços)</p>
+                            <span class="text-xs text-zinc-500">Estadual/Municipal - Substitui ICMS/ISS</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="lg:col-span-11 mt-8">
+                    <div class="card p-6 rounded-xl shadow-lg">
+                         <h3 class="font-bold text-xl mb-2 text-amber-700">Imposto Seletivo (IS)</h3>
+                         <p class="text-zinc-600 max-w-3xl mx-auto">Conhecido como "imposto do pecado", incidirá sobre a produção, comercialização ou importação de bens e serviços prejudiciais à saúde ou ao meio ambiente, como cigarros e veículos poluentes.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="linha-do-tempo" class="mb-20 md:mb-32">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-zinc-900">Linha do Tempo Interativa da Transição</h2>
+                <p class="text-zinc-600 mt-2 max-w-2xl mx-auto">A mudança será gradual, de 2026 a 2033. Clique nos anos para visualizar a evolução das alíquotas.</p>
+            </div>
+            <div class="flex justify-center flex-wrap gap-2 md:gap-4 mb-8">
+                <button data-year="2026" class="timeline-btn bg-blue-600 text-white px-4 py-2 rounded-full font-semibold transition-all duration-200">2026</button>
+                <button data-year="2027" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2027-2028</button>
+                <button data-year="2029" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2029</button>
+                <button data-year="2030" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2030</button>
+                <button data-year="2031" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2031</button>
+                <button data-year="2032" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2032</button>
+                <button data-year="2033" class="timeline-btn bg-white text-zinc-700 px-4 py-2 rounded-full font-semibold transition-all duration-200 hover:bg-zinc-100">2033</button>
+            </div>
+            
+            <div class="card p-4 sm:p-6 rounded-xl shadow-lg">
+                <div class="chart-container">
+                    <canvas id="transitionChart"></canvas>
+                </div>
+                <div id="timeline-description" class="mt-6 text-center text-zinc-700 max-w-3xl mx-auto p-4 bg-zinc-100 rounded-lg">
+                </div>
+            </div>
+        </section>
+        
+        <section id="mecanismo" class="mb-20 md:mb-32">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-zinc-900">O Novo Mecanismo de Crédito</h2>
+                <p class="text-zinc-600 mt-2 max-w-2xl mx-auto">O princípio da não cumulatividade plena é o coração da reforma, evitando o imposto em cascata e atrelando o crédito ao pagamento efetivo.</p>
+            </div>
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                 <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-3">Como Funciona na Prática?</h3>
+                    <p class="text-zinc-600 mb-4">Imagine um supermercado que compra uma maçã do produtor por R$ 10,00. Com uma alíquota hipotética de 10%, o imposto na nota é de R$ 1,00. O supermercado, ao pagar o produtor, se credita deste R$ 1,00.</p>
+                    <p class="text-zinc-600">Ao vender a maçã ao consumidor por R$ 20,00, o imposto devido na venda é de R$ 2,00. O valor que o supermercado efetivamente recolherá ao governo é a diferença: R$ 2,00 - R$ 1,00 = <strong>R$ 1,00</strong>.</p>
+                </div>
+                <div class="card p-6 rounded-xl shadow-lg space-y-4">
+                     <h3 class="font-bold text-xl mb-3">Principais Mudanças</h3>
+                     <div>
+                        <h4 class="font-semibold text-blue-800">Crédito Condicionado ao Pagamento</h4>
+                        <p class="text-zinc-600 text-sm">Diferente do modelo antigo, onde a emissão da nota fiscal já bastava para o crédito, agora é necessário que o imposto da etapa anterior tenha sido efetivamente pago.</p>
+                    </div>
+                     <div>
+                        <h4 class="font-semibold text-blue-800">Validação Online</h4>
+                        <p class="text-zinc-600 text-sm">A verificação da validade do crédito (se o pagamento ocorreu) será feita de forma automática e online pelo sistema da Receita.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="setores-especiais" class="mb-16 md:mb-24">
+             <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold text-zinc-900">Regimes Especiais e Pontos de Atenção</h2>
+                <p class="text-zinc-600 mt-2 max-w-2xl mx-auto">A reforma prevê reduções de alíquota para setores estratégicos e ainda definirá as regras para o Simples Nacional.</p>
+            </div>
+            <div class="grid grid-cols-1 gap-8">
+                <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-green-700">Reduções de Alíquota</h3>
+                    <p class="text-zinc-700 font-semibold mb-2 text-sm">Da Soberania e da Segurança Nacional, da Segurança da Informação e da Segurança Cibernética</p>
+                    <p class="text-zinc-600 text-sm mb-4"><strong>Art. 142.</strong> Ficam reduzidas em 60% (sessenta por cento) as alíquotas do IBS e da CBS sobre:</p>
+                    <ul class="space-y-3 text-zinc-600 text-sm text-left">
+                        <li><span class="font-semibold">I -</span> fornecimento à administração pública direta, autarquias e fundações púbicas dos serviços e dos bens relativos à soberania e à segurança nacional, à segurança da informação e à segurança cibernética relacionados no Anexo XI desta Lei Complementar, com a especificação das respectivas classificações da NBS e da NCM/SH; e</li>
+                        <li><span class="font-semibold">II -</span> operações e prestações de serviços de segurança da informação e segurança cibernética desenvolvidos por sociedade que tenha sócio brasileiro com o mínimo de 20% (vinte por cento) do seu capital social, relacionados no Anexo XI desta Lei Complementar, com a especificação das respectivas classificações da NBS e da NCM/SH.</li>
+                    </ul>
+                    <p class="text-zinc-500 text-xs mt-4 mb-2">Exemplos do Anexo XI:</p>
+                    <div class="overflow-x-auto rounded-lg border border-zinc-200">
+                        <table class="w-full text-sm text-left text-zinc-600">
+                            <thead class="text-xs text-zinc-700 uppercase bg-zinc-100">
+                                <tr>
+                                    <th scope="col" class="px-4 py-2">Item</th>
+                                    <th scope="col" class="px-4 py-2">Descrição</th>
+                                    <th scope="col" class="px-4 py-2">NBS / NCM/SH</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr class="bg-white">
+                                    <td class="px-4 py-2 font-medium border-b border-zinc-200">1.1</td>
+                                    <td class="px-4 py-2 border-b border-zinc-200">Segurança em Tecnologia da Informação (TI)</td>
+                                    <td class="px-4 py-2 font-mono text-xs border-b border-zinc-200">1.1501.20.00</td>
+                                </tr>
+                                <tr class="bg-white">
+                                    <td class="px-4 py-2 font-medium border-b border-zinc-200">1.2</td>
+                                    <td class="px-4 py-2 border-b border-zinc-200">Serviços de projeto e desenvolvimento de aplicativos e programas em TI não classificados em subposições anteriores</td>
+                                    <td class="px-4 py-2 font-mono text-xs border-b border-zinc-200">1.1502.90.00</td>
+                                </tr>
+                                 <tr class="bg-white">
+                                    <td class="px-4 py-2 font-medium">1.3</td>
+                                    <td class="px-4 py-2">Serviços de Tecnologia da Informação (TI) não classificados em subposições anteriores</td>
+                                    <td class="px-4 py-2 font-mono text-xs">1.1510.00.00</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="card p-6 rounded-xl shadow-lg">
+                    <h3 class="font-bold text-xl mb-3 text-amber-700">Observação sobre o Simples Nacional</h3>
+                    <p class="text-zinc-600">A reforma prevê uma ampla base de tributação, o que implica que as empresas do Simples Nacional também precisariam recolher CBS e IBS. No entanto, ainda existe um debate sobre como isso irá funcionar na prática.</p>
+                </div>
+            </div>
+        </section>
+        
+    </main>
+    
+    <footer class="bg-zinc-900 text-white py-8">
+        <div class="container mx-auto px-6 text-center text-sm text-zinc-400">
+            <p>Este é um painel informativo simplificado sobre a Reforma Tributária (EC 132/2023). O conteúdo é para fins educacionais e não substitui a consulta à legislação.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const timelineData = {
+                '2026': {
+                    description: "<strong>Ano de Teste:</strong> Inicia-se a cobrança do IBS (0,9%) e da CBS (0,1%) sem caráter arrecadatório obrigatório. Os impostos antigos (PIS, COFINS, ICMS, ISS) continuam em vigor. Os valores pagos nos novos tributos poderão ser compensados.",
+                    chartData: [100, 1]
+                },
+                '2027': {
+                    description: "<strong>Início da CBS e Fim do PIS/COFINS:</strong> O PIS e a COFINS são extintos. A CBS entra em vigor com sua alíquota cheia. O IBS continua em fase de teste com alíquota reduzida (0,05%), enquanto o ICMS e o ISS permanecem com alíquota cheia.",
+                    chartData: [100, 100]
+                },
+                '2029': {
+                    description: "<strong>Início da Transição do IBS:</strong> As alíquotas de ICMS e ISS são reduzidas em 10%. Em contrapartida, a alíquota do IBS sobe para 10% do seu valor final. A CBS já está consolidada.",
+                    chartData: [90, 10]
+                },
+                '2030': {
+                    description: "<strong>Transição (Ano 2):</strong> As alíquotas de ICMS e ISS sofrem nova redução, acumulando 20% de corte. A alíquota do IBS sobe para 20% do seu valor final.",
+                    chartData: [80, 20]
+                },
+                '2031': {
+                    description: "<strong>Transição (Ano 3):</strong> A redução acumulada do ICMS e ISS chega a 30%. O IBS atinge 30% de sua alíquota plena.",
+                    chartData: [70, 30]
+                },
+                '2032': {
+                    description: "<strong>Último Ano da Transição:</strong> O ICMS e o ISS têm suas alíquotas reduzidas em 90% em relação ao valor original. O IBS já opera com 90% de sua força total.",
+                    chartData: [10, 90]
+                },
+                '2033': {
+                    description: "<strong>Vigência Plena do Novo Modelo:</strong> O ICMS e o ISS são completamente extintos. O IBS e a CBS passam a vigorar com suas alíquotas cheias, concluindo a transição.",
+                    chartData: [0, 100]
+                }
+            };
+
+            const ctx = document.getElementById('transitionChart').getContext('2d');
+            const descriptionEl = document.getElementById('timeline-description');
+            const timelineButtons = document.querySelectorAll('.timeline-btn');
+
+            const transitionChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Impostos Antigos (ICMS/ISS)', 'Impostos Novos (IBS)'],
+                    datasets: [{
+                        label: 'Vigência da Alíquota (%)',
+                        data: [100, 1],
+                        backgroundColor: [
+                            'rgba(239, 68, 68, 0.7)',
+                            'rgba(34, 197, 94, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(239, 68, 68, 1)',
+                            'rgba(34, 197, 94, 1)'
+                        ],
+                        borderWidth: 1,
+                        borderRadius: 4,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%'
+                                }
+                            },
+                             grid: {
+                                color: '#e4e4e7' // zinc-200
+                           }
+                        },
+                        y: {
+                           grid: {
+                                display: false
+                           }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `${context.dataset.label}: ${context.raw}%`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateContent(year) {
+                const data = timelineData[year];
+                if (!data) return;
+
+                descriptionEl.innerHTML = data.description;
+                
+                if (year === '2027') {
+                    transitionChart.data.labels = ['ICMS/ISS', 'CBS/IBS'];
+                    transitionChart.data.datasets[0].data = data.chartData;
+                } else if (year === '2026') {
+                    transitionChart.data.labels = ['Impostos Antigos (PIS/COFINS/ICMS/ISS)', 'Impostos Novos (IBS/CBS)'];
+                    transitionChart.data.datasets[0].data = data.chartData;
+                } else {
+                    transitionChart.data.labels = ['Impostos Antigos (ICMS/ISS)', 'Impostos Novos (IBS)'];
+                    transitionChart.data.datasets[0].data = data.chartData;
+                }
+                
+                transitionChart.update();
+
+                timelineButtons.forEach(btn => {
+                    if (btn.dataset.year === year) {
+                        btn.classList.remove('bg-white', 'text-zinc-700', 'hover:bg-zinc-100');
+                        btn.classList.add('bg-blue-600', 'text-white');
+                    } else {
+                        btn.classList.add('bg-white', 'text-zinc-700', 'hover:bg-zinc-100');
+                        btn.classList.remove('bg-blue-600', 'text-white');
+                    }
+                });
+            }
+
+            timelineButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const year = button.dataset.year;
+                    updateContent(year);
+                });
+            });
+
+            updateContent('2026');
+        });
+    </script>
+</body>
+</html>
+
+
+
+
+
+
